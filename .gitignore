@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Archivos que genera LaTeX (el PDF del informe sí se guarda)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Editores y sistema
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

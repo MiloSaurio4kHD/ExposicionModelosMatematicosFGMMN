@@ -1,0 +1,5 @@
+# El lanzador de Windows necesita saltos de línea CRLF, también al descargar el ZIP
+* text=auto
+*.bat text eol=crlf
+*.pdf binary
+*.png binary

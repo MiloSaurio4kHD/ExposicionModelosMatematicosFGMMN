@@ -7,9 +7,9 @@ Aplicación de escritorio que genera números pseudoaleatorios con el algoritmo 
 ## Cómo abrirla
 
 - **Windows:** doble clic en `Abrir_BBS.bat`. Si aparece un aviso de seguridad, pulse *Más información* y luego *Ejecutar de todas formas*.
-- **Linux o macOS:** `python3 bbs_app.py`
+- **Linux o macOS:** `python3 bbs_app.py`. En Ubuntu o Debian, instale antes `python3-tk`.
 
-Solo necesita Python 3.8 o superior; no hay que instalar paquetes.
+Necesita Python 3.8 o superior. En Windows no hay que instalar nada más.
 
 ## Cómo usarla
 
