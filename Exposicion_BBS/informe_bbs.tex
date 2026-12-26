@@ -46,7 +46,7 @@
 \newcommand{\carrera}{CARRERA DE INGENIERÍA DE SOFTWARE}
 \newcommand{\materia}{Modelos Matemáticos y Simulación}
 \newcommand{\tema}{Generador Blum Blum Shub con pruebas de Kolmogorov-Smirnov y de corridas arriba y abajo}
-\newcommand{\estudiante}{Fuertes Arraes Edson Daniel}
+\newcommand{\estudiante}{Fuertes Arraes Edson Daniel, Gutiérrez Ortega Génesis Adriana, Mendoza Párraga Andy Jhoel, Morales Sánchez Gary Alejandro, Nieves Sánchez Jimmy Samuel}
 \newcommand{\docente}{Ing. Moreira Zamora Luis Enrique, MSc.}
 \newcommand{\curso}{Quinto semestre — Paralelo B}
 \newcommand{\fechaentrega}{27 de diciembre de 2026}
@@ -140,7 +140,7 @@ Entrega: & \fechaentrega
 \section{Introducción}
 La simulación de sistemas depende de números que se comporten como si fueran aleatorios: cada llegada a una cola o cada falla de una máquina parte de un valor uniforme en $(0,1)$. Como un computador ejecuta instrucciones deterministas, esos valores se obtienen con algoritmos y por eso se llaman pseudoaleatorios. Antes de usarlos conviene comprobar que se repartan de forma uniforme y que no dependan unos de otros~\cite{lecuyer2007,clase}.
 
-Este informe documenta una aplicación de escritorio en Python que genera números con el algoritmo Blum Blum Shub (BBS), publicado en 1986~\cite{blum1986}, y los valida con las pruebas de medias, varianza, Kolmogorov-Smirnov y corridas arriba y abajo.
+Este informe documenta una aplicación de escritorio en Python que genera números con el algoritmo Blum Blum Shub (BBS), publicado en 1986~\cite{blum1986}, y los valida con las pruebas de medias, varianza, Kolmogorov-Smirnov y corridas arriba y abajo. El Anexo A contiene el enlace a las diapositivas de la exposición y el Anexo B, el enlace al código fuente.
 
 \section{Objetivos}
 \subsection{Objetivo general}
@@ -156,16 +156,16 @@ Desarrollar y verificar una aplicación que genere números pseudoaleatorios con
 \subsection{Algoritmo Blum Blum Shub}
 El generador parte de dos primos distintos $p$ y $q$, ambos congruentes con 3 módulo 4, y de una semilla $s$ coprima con $M=pq$~\cite{blum1986}:
 \begin{equation}
-M = p\,q,\qquad x_0 = s^2 \bmod M,\qquad x_{i} = x_{i-1}^2 \bmod M .\label{eq:bbs}
+M = p\,q,\qquad X_0 = s^2 \bmod M,\qquad X_{i} = X_{i-1}^2 \bmod M .\label{eq:bbs}
 \end{equation}
-La versión original entrega un bit por iteración, la paridad de $x_i$~\cite{blum1986}; después se demostró que pueden extraerse varios de los bits menos significativos sin perder la seguridad~\cite{vazirani1985}. En simulación se necesitan valores en $(0,1)$, así que la aplicación usa
+La versión original entrega un bit por iteración, la paridad de $X_i$~\cite{blum1986}; después se demostró que pueden extraerse varios de los bits menos significativos sin perder la seguridad~\cite{vazirani1985}. En simulación se necesitan valores en $(0,1)$, así que la aplicación usa
 \begin{equation}
-r_i = \frac{x_i}{M},\label{eq:r}
+r_i = \frac{X_i}{M},\label{eq:r}
 \end{equation}
-con la misma convención que el generador congruencial visto en clase~\cite{clase}. Esta adaptación expone el estado completo, por lo que no debe emplearse con fines criptográficos.
+con la misma convención que el generador congruencial visto en clase~\cite{clase}. Esta adaptación expone el estado completo, por lo que no debe emplearse con fines criptográficos. La Tabla~\ref{tab:ventajas} resume las ventajas y desventajas del algoritmo.
 
 \begin{table}[H]\centering
-\caption{Ventajas y desventajas de BBS}\small
+\caption{Ventajas y desventajas de BBS}\label{tab:ventajas}\small
 \begin{tabularx}{\linewidth}{@{}XX@{}}
 \toprule Ventajas & Desventajas\\ \midrule
 Recurrencia simple: un cuadrado y un módulo & Más lento que un congruencial lineal\\
@@ -176,10 +176,10 @@ Con $p$ y $q$ se puede saltar a cualquier término~\cite{blum1986} & Con primos 
 \end{table}
 
 \subsection{Pruebas de validación}
-En todas las pruebas se plantea una hipótesis nula $H_0$ y se trabaja con $\alpha = 0.05$. Si el estadístico cae dentro de los límites, no se rechaza $H_0$; en caso contrario, se rechaza. No se dice que $H_0$ se acepta, porque la falta de evidencia en contra no demuestra que sea cierta~\cite{clase}.
+En todas las pruebas se contrasta una hipótesis nula $H_0$ con una alternativa $H_1$ y se trabaja con $\alpha = 0.05$. Si el estadístico cae dentro de los límites, no se rechaza $H_0$; en caso contrario, se rechaza. No se dice que $H_0$ se acepta, porque la falta de evidencia en contra no demuestra que sea cierta~\cite{clase}.
 
 \subsubsection{Medias y varianza}
-La hipótesis nula sostiene que la media es $0.5$ en la primera prueba y que la varianza es $1/12$ en la segunda~\cite{clase}:
+La hipótesis nula sostiene que la media es $0.5$ en la primera prueba y que la varianza es $1/12$ en la segunda; la alternativa, que son distintas de esos valores~\cite{clase}:
 \begin{align}
 LI_{\bar r},\;LS_{\bar r} &= 0.5 \mp 1.96\,\frac{1}{\sqrt{12n}},\\
 LI_{V} &= \frac{\chi^2_{0.025;\,n-1}}{12(n-1)},\qquad LS_{V}=\frac{\chi^2_{0.975;\,n-1}}{12(n-1)},\qquad V(r)=\frac{\sum (r_i-\bar r)^2}{n-1},
@@ -187,14 +187,15 @@ LI_{V} &= \frac{\chi^2_{0.025;\,n-1}}{12(n-1)},\qquad LS_{V}=\frac{\chi^2_{0.975
 donde $\chi^2_{\beta;\,n-1}$ es el valor que deja un área $\beta$ a su izquierda (función \texttt{INV.CHICUAD} de Excel).
 
 \subsubsection{Uniformidad: Kolmogorov-Smirnov}
-$H_0$: $r_i \sim U(0,1)$. Se ordenan los números y se mide la mayor distancia entre su distribución empírica y la uniforme~\cite{massey1951}:
+$H_0$: $r_i \sim U(0,1)$; $H_1$: los $r_i$ no siguen esa distribución. Se ordenan los números y se mide la mayor distancia entre su distribución empírica y la uniforme~\cite{massey1951}:
 \begin{equation}
 D^{+}=\max_i\Bigl(\frac{i}{n}-r_{(i)}\Bigr),\quad D^{-}=\max_i\Bigl(r_{(i)}-\frac{i-1}{n}\Bigr),\quad D=\max(D^{+},D^{-}).
 \end{equation}
 Se rechaza $H_0$ si $D > D_c$. Para $n>35$, $D_c = 1.36/\sqrt{n}$~\cite{clase}; con menos datos se usan los valores críticos tabulados~\cite{massey1951}, completados con la distribución exacta de $D$.
 
 \subsubsection{Independencia: corridas arriba y abajo}
-$H_0$: los números son independientes. Se anota $+$ si el número siguiente es mayor y $-$ si no lo es; cada bloque de signos iguales es una corrida. Si $C_0$ es el total de corridas~\cite{levene1944,clase}:
+\abovedisplayshortskip=\abovedisplayskip\belowdisplayshortskip=\belowdisplayskip
+$H_0$: los números son independientes; $H_1$: siguen un patrón. Se anota $+$ si el número siguiente es mayor y $-$ si no lo es; cada bloque de signos iguales es una corrida. Si $C_0$ es el total de corridas~\cite{levene1944,clase}:
 \begin{equation}
 \mu = \frac{2n-1}{3},\qquad \sigma^2=\frac{16n-29}{90},\qquad Z_0=\frac{C_0-\mu}{\sigma}.
 \end{equation}
@@ -202,7 +203,8 @@ Se rechaza $H_0$ si $|Z_0|>1.96$. La aplicación advierte cuando $n<20$, porque 
 
 \section{Desarrollo de la aplicación}
 \subsection{Requisitos}
-\begin{table}[H]\centering\caption{Requisitos de la actividad y su solución}\small
+La Tabla~\ref{tab:requisitos} relaciona cada requisito de la actividad con la parte de la aplicación que lo resuelve.
+\begin{table}[H]\centering\caption{Requisitos de la actividad y su solución}\label{tab:requisitos}\small
 \begin{tabularx}{\linewidth}{@{}lX@{}}
 \toprule Requisito~\cite{clase} & Solución en la aplicación\\ \midrule
 Pedir parámetros y $n$ & Campos $p$, $q$, semilla $s$ y $n$\\
@@ -217,7 +219,7 @@ Indicar si se rechaza o no & Cuatro indicadores siempre visibles\\
 \end{table}
 
 \subsection{Diseño}
-La lógica matemática está en funciones separadas de la interfaz, de modo que puede probarse sin abrir ventanas. El programa usa solo la biblioteca estándar de Python, Tkinter incluido, por lo que no requiere instalar paquetes.
+La lógica matemática (Anexo B) está separada de la interfaz, de modo que puede probarse sin abrir ventanas. La Figura~\ref{fig:flujo} resume el recorrido de los datos. El programa usa solo la biblioteca estándar de Python, que en Windows incluye Tkinter, por lo que no requiere instalar paquetes.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[>=stealth,n/.style={draw=azulmedio,fill=tint,rounded corners=2pt,minimum height=.95cm,minimum width=2.6cm,align=center,font=\small}]
@@ -228,31 +230,31 @@ La lógica matemática está en funciones separadas de la interfaz, de modo que 
 \node[n] (r) at (10.5,-1.7) {Veredicto,\\tablas y gráficos};
 \foreach \a/\b in {e/v,v/g,g/t,t/r} \draw[->,thick,azulmedio] (\a) -- (\b);
 \end{tikzpicture}
-\caption{Flujo de la aplicación. Elaboración propia.}
+\caption{Flujo de la aplicación. Elaboración propia.}\label{fig:flujo}
 \end{figure}
 
 \subsection{Validación de entradas}
 Antes de generar, el programa comprueba que:
 \begin{itemize}[nosep]
 \item $p$ y $q$ sean primos distintos y congruentes con 3 módulo 4;
-\item $\gcd(s,M)=1$ y $x_0\neq 1$, para que la secuencia no quede fija;
+\item $\gcd(s,M)=1$ y $X_0\neq 1$, para que la secuencia no quede fija;
 \item $n$ esté entre 2 y 10\,000.
 \end{itemize}
 Si un dato no es válido, el mensaje explica el motivo y sugiere los primos válidos más cercanos. Además, si la secuencia se repite dentro de los $n$ valores, se advierte el periodo detectado.
 
 \subsection{Ejecución}
-La aplicación requiere Python 3.8 o superior. En Windows se abre con doble clic en \texttt{Abrir\_BBS.bat}; en otros sistemas, con \texttt{python3 bbs\_app.py}. El botón \emph{Ejemplo: no se rechaza} carga $p=1019$, $q=2039$, $s=13$ y $n=100$; el botón \emph{Ejemplo: se rechaza}, $p=11$, $q=23$, $s=3$ y $n=50$.
+La aplicación requiere Python 3.8 o superior. Para abrirla en Windows basta un doble clic en \texttt{Abrir\_BBS.bat}; en otros sistemas se ejecuta \texttt{python3 bbs\_app.py}. El botón \emph{Ejemplo: no se rechaza} carga $p=1019$, $q=2039$, $s=13$ y $n=100$; el botón \emph{Ejemplo: se rechaza}, $p=11$, $q=23$, $s=3$ y $n=50$. La Figura~\ref{fig:tabla} muestra la primera pestaña con el ejemplo inicial.
 
 \begin{figure}[H]\centering
 \includegraphics[width=.9\linewidth]{imagenes/tabla.png}
-\caption{Tabla de $x_i$ y $r_i$ generada por la aplicación.}
+\caption{Tabla de $X_i$ y $r_i$ generada por la aplicación. Elaboración propia.}\label{fig:tabla}
 \end{figure}
 
 \section{Resultados}
 \subsection{Ejemplo paso a paso}
-Con $p=11$, $q=23$ y $s=3$ se obtiene $M=253$ y $x_0 = 9$.
-\begin{table}[H]\centering\caption{Primeras cinco iteraciones}\small
-\begin{tabular}{@{}cccc@{}}\toprule $i$ & Operación & $x_i$ & $r_i=x_i/M$\\ \midrule
+Con $p=11$, $q=23$ y $s=3$ se obtiene $M=253$ y $X_0 = 9$. La Tabla~\ref{tab:manual} detalla los primeros pasos.
+\begin{table}[H]\centering\caption{Primeras cinco iteraciones}\label{tab:manual}\small
+\begin{tabular}{@{}cccc@{}}\toprule $i$ & Operación & $X_i$ & $r_i=X_i/M$\\ \midrule
 1 & $9^2 \bmod 253$ & 81 & 0,3202\\
 2 & $81^2 \bmod 253$ & 236 & 0,9328\\
 3 & $236^2 \bmod 253$ & 36 & 0,1423\\
@@ -261,9 +263,9 @@ Con $p=11$, $q=23$ y $s=3$ se obtiene $M=253$ y $x_0 = 9$.
 \bottomrule\end{tabular}\end{table}
 
 \subsection{Caso de estudio con 20 números}
-Con $p=1019$, $q=2039$ y $s=13$ resultan $M=2\,077\,741$ y $x_0=169$.
-\begin{table}[H]\centering\caption{Números generados}\small
-\begin{tabular}{@{}rrr@{\qquad}rrr@{}}\toprule $i$ & $x_i$ & $r_i$ & $i$ & $x_i$ & $r_i$\\ \midrule
+Con $p=1019$, $q=2039$ y $s=13$ resultan $M=2\,077\,741$ y $X_0=169$. La Tabla~\ref{tab:base} reúne los números generados y la Tabla~\ref{tab:ks}, las diferencias que usa la prueba de Kolmogorov-Smirnov.
+\begin{table}[H]\centering\caption{Números generados}\label{tab:base}\small
+\begin{tabular}{@{}rrr@{\qquad}rrr@{}}\toprule $i$ & $X_i$ & $r_i$ & $i$ & $X_i$ & $r_i$\\ \midrule
 1 & 28561 & 0,0137 & 11 & 1152902 & 0,5549\\
 2 & 1256249 & 0,6046 & 12 & 160379 & 0,0772\\
 3 & 907005 & 0,4365 & 13 & 1067802 & 0,5139\\
@@ -276,7 +278,7 @@ Con $p=1019$, $q=2039$ y $s=13$ resultan $M=2\,077\,741$ y $x_0=169$.
 10 & 1322595 & 0,6366 & 20 & 998109 & 0,4804\\
 \bottomrule\end{tabular}\end{table}
 
-\begin{table}[H]\centering\caption{Cálculo de Kolmogorov-Smirnov}\small
+\begin{table}[H]\centering\caption{Cálculo de Kolmogorov-Smirnov}\label{tab:ks}\small
 \begin{tabular}{@{}rrrr@{\qquad}rrrr@{}}\toprule $i$ & $r_{(i)}$ & $D^+_i$ & $D^-_i$ & $i$ & $r_{(i)}$ & $D^+_i$ & $D^-_i$\\ \midrule
 1 & 0,0009 & 0,0491 & 0,0009 & 11 & 0,6066 & $-$0,0566 & 0,1066\\
 2 & 0,0137 & 0,0863 & $-$0,0363 & 12 & 0,6366 & $-$0,0366 & 0,0866\\
@@ -291,9 +293,9 @@ Con $p=1019$, $q=2039$ y $s=13$ resultan $M=2\,077\,741$ y $x_0=169$.
 \bottomrule\end{tabular}\end{table}
 Los máximos son $D^+=$ 0,0863 y $D^-=$ 0,2161; por tanto, $D=$ 0,2161, menor que el valor crítico de 0,294.
 
-Para la independencia, los 19 signos son $+$$-$$+$$+$$+$$-$$+$$-$$+$$-$$-$$+$$+$$+$$-$$-$$+$$-$$-$. Agrupados quedan $+$ $\mid$ $-$ $\mid$ $+$$+$$+$ $\mid$ $-$ $\mid$ $+$ $\mid$ $-$ $\mid$ $+$ $\mid$ $-$$-$ $\mid$ $+$$+$$+$ $\mid$ $-$$-$ $\mid$ $+$ $\mid$ $-$$-$, es decir, $C_0=12$ corridas.
+Para la independencia, los 19 signos son $+$$-$$+$$+$$+$$-$$+$$-$$+$$-$$-$$+$$+$$+$$-$$-$$+$$-$$-$. Agrupados quedan $+$ $\mid$ $-$ $\mid$ $+$$+$$+$ $\mid$ $-$ $\mid$ $+$ $\mid$ $-$ $\mid$ $+$ $\mid$ $-$$-$ $\mid$ $+$$+$$+$ $\mid$ $-$$-$ $\mid$ $+$ $\mid$ $-$$-$, es decir, $C_0=12$ corridas. Con estos datos, ninguna prueba rechaza $H_0$ (Tabla~\ref{tab:n20}).
 
-\begin{table}[H]\centering\caption{Decisiones con $n=20$}\small
+\begin{table}[H]\centering\caption{Decisiones con $n=20$}\label{tab:n20}\small
 \begin{tabular}{@{}llll@{}}\toprule Prueba & Estadístico & Límites o crítico & Decisión\\ \midrule
 Medias & $\bar r$ = 0,5563 & [0,3735; 0,6265] & No se rechaza\\
 Varianza & $V(r)$ = 0,0893 & [0,0391; 0,1441] & No se rechaza\\
@@ -302,7 +304,8 @@ Corridas & $Z_0$ = $-$0,56 ($C_0=12$) & $\pm$1,96 & No se rechaza\\
 \bottomrule\end{tabular}\end{table}
 
 \subsection{Caso con 100 números}
-\begin{table}[H]\centering\caption{Decisiones con $n=100$}\small
+Con los mismos parámetros y $n=100$ tampoco se rechaza $H_0$ en ninguna prueba, como indica la Tabla~\ref{tab:n100}. Las Figuras~\ref{fig:ks} y~\ref{fig:corridas} muestran las pantallas de K-S y de corridas.
+\begin{table}[H]\centering\caption{Decisiones con $n=100$}\label{tab:n100}\small
 \begin{tabular}{@{}llll@{}}\toprule Prueba & Estadístico & Límites o crítico & Decisión\\ \midrule
 Medias & $\bar r$ = 0,5124 & [0,4434; 0,5566] & No se rechaza\\
 Varianza & $V(r)$ = 0,0746 & [0,0618; 0,1081] & No se rechaza\\
@@ -311,16 +314,16 @@ Corridas & $Z_0$ = $-$1,04 ($C_0=62$) & $\pm$1,96 & No se rechaza\\
 \bottomrule\end{tabular}\end{table}
 \begin{figure}[H]\centering
 \includegraphics[width=.8\linewidth]{imagenes/ks.png}
-\caption{Prueba de Kolmogorov-Smirnov con $n=100$.}
+\caption{Prueba de Kolmogorov-Smirnov con $n=100$. Elaboración propia.}\label{fig:ks}
 \end{figure}
 \begin{figure}[H]\centering
 \includegraphics[width=.8\linewidth]{imagenes/corridas.png}
-\caption{Corridas arriba y abajo con $n=100$.}
+\caption{Corridas arriba y abajo con $n=100$. Elaboración propia.}\label{fig:corridas}
 \end{figure}
 
 \subsection{Caso en que se rechaza}
-Con $p=11$, $q=23$, $s=3$ y $n=50$ la secuencia se repite cada 20 valores. Las pruebas de medias y de Kolmogorov-Smirnov detectan el problema, pero las de varianza y corridas no; por eso conviene aplicar varias.
-\begin{table}[H]\centering\caption{Decisiones con un periodo corto}\small
+Con $p=11$, $q=23$, $s=3$ y $n=50$ la secuencia se repite cada 20 valores; la del caso anterior, en cambio, tarda 258\,572 valores en volver a $X_0$. Según la Tabla~\ref{tab:corto}, las pruebas de medias y de Kolmogorov-Smirnov detectan el problema, pero las de varianza y corridas no; por eso conviene aplicar varias. La Figura~\ref{fig:rechaza} muestra cómo la distribución empírica se aleja de la uniforme.
+\begin{table}[H]\centering\caption{Decisiones con un periodo corto}\label{tab:corto}\small
 \begin{tabular}{@{}llll@{}}\toprule Prueba & Estadístico & Límites o crítico & Decisión\\ \midrule
 Medias & $\bar r$ = 0,4032 & [0,4200; 0,5800] & Se rechaza\\
 Varianza & $V(r)$ = 0,1005 & [0,0537; 0,1194] & No se rechaza\\
@@ -329,13 +332,13 @@ Corridas & $Z_0$ = 0,68 ($C_0=35$) & $\pm$1,96 & No se rechaza\\
 \bottomrule\end{tabular}\end{table}
 \begin{figure}[H]\centering
 \includegraphics[width=.8\linewidth]{imagenes/rechaza_ks.png}
-\caption{Distribución empírica alejada de la uniforme.}
+\caption{Distribución empírica alejada de la uniforme. Elaboración propia.}\label{fig:rechaza}
 \end{figure}
 
 \section{Verificación}
 \subsection{Contraste con los ejemplos de clase}
-Las funciones se aplicaron al generador congruencial usado en clase ($a=21$, $c=7$, $m=100$, $X_0=13$)~\cite{clase}.
-\begin{table}[H]\centering\caption{Resultados de clase y de la aplicación}\small
+Las funciones se aplicaron al generador congruencial usado en clase ($a=21$, $c=7$, $m=100$, $X_0=13$)~\cite{clase}. Los resultados coinciden, como muestra la Tabla~\ref{tab:clase}.
+\begin{table}[H]\centering\caption{Resultados de clase y de la aplicación}\label{tab:clase}\small
 \begin{tabular}{@{}lll@{}}\toprule Cantidad & Clase & Aplicación\\ \midrule
 Media de 20 números & 0,515 & 0,515\\
 Límites de la media & 0,3735 y 0,6265 & 0,3735 y 0,6265\\
@@ -346,22 +349,22 @@ Estadístico $Z_0$ & 1,11 & 1,11\\
 K-S con 100 números, $D$ & 0,01 & 0,0100\\
 Valor crítico de K-S & 0,136 & 0,136\\
 \bottomrule\end{tabular}\end{table}
-Además, los cuantiles $\chi^2$, el estadístico $D$ y la tabla crítica de K-S para $n\le 35$ coinciden con los de la biblioteca SciPy.
+Además, los cuantiles $\chi^2$, el estadístico $D$ y la tabla crítica de K-S para $n\le 35$ coinciden con los de la biblioteca SciPy. El archivo \texttt{test\_bbs.py} del repositorio (Anexo B) repite la comparación con los ejemplos de clase.
 
 \subsection{Comportamiento con distintas semillas}
-Una sola muestra puede fallar por azar: con $\alpha = 0.05$ se espera rechazar cerca del 5\,\% de las secuencias buenas. Para comprobarlo, se repitieron las pruebas con 1000 semillas ($p=1019$, $q=2039$, $n=100$).
-\begin{table}[H]\centering\caption{Porcentaje de secuencias rechazadas}\small
+Una sola muestra puede fallar por azar: con $\alpha = 0.05$ se espera rechazar cerca del 5\,\% de las secuencias buenas. Para comprobarlo, se repitieron las pruebas con las primeras 1000 semillas válidas a partir de $s=2$ ($p=1019$, $q=2039$, $n=100$). La Tabla~\ref{tab:semillas} presenta los porcentajes.
+\begin{table}[H]\centering\caption{Porcentaje de secuencias rechazadas}\label{tab:semillas}\small
 \begin{tabular}{@{}lllll@{}}\toprule Medias & Varianza & K-S & Corridas & Al menos una\\ \midrule
 4,7\,\% & 0,0\,\% & 5,0\,\% & 5,5\,\% & 11,5\,\%\\
 \bottomrule\end{tabular}\end{table}
 Las pruebas de medias, K-S y corridas rechazan cerca del 5\,\%, como corresponde. La de varianza casi nunca rechaza porque su intervalo $\chi^2$ se deduce para datos normales; los números uniformes tienen menor curtosis, su varianza muestral fluctúa menos y la prueba resulta conservadora.
 
-Por tanto, que una semilla concreta sea rechazada (por ejemplo, $s=2026$ con $n=100$) no invalida al generador: un pequeño porcentaje de rechazos es lo esperado.
+En consecuencia, el rechazo de una semilla concreta no invalida al generador, puesto que una pequeña parte de las secuencias buenas se rechaza por azar. Es el caso de $s=2026$ con $n=100$, que no supera las pruebas de medias y K-S.
 
 \section{Conclusiones}
 La aplicación cumple los siete requisitos de la actividad y reproduce los resultados de los ejemplos de clase, lo que respalda la exactitud de los cálculos.
 
-Con primos de cuatro cifras, las secuencias de BBS se rechazan en proporciones cercanas a las esperadas por azar. En cambio, con $p=11$ y $q=23$ el periodo de 20 valores provoca el rechazo, de modo que la elección de los parámetros es determinante.
+La calidad del generador depende de los primos. Con $p=1019$ y $q=2039$, la secuencia estudiada tarda 258\,572 valores en repetirse y, entre las semillas probadas, cada prueba rechaza cerca del 5\,\% esperado o menos. En cambio, con $p=11$ y $q=23$ el periodo es de 20 valores y dos de las cuatro pruebas rechazan $H_0$.
 
 Las pruebas estadísticas no demuestran que una secuencia sea aleatoria; solo indican que no hay evidencia suficiente para descartarlo. Tampoco miden la seguridad criptográfica, que en BBS depende de la salida por bits y del tamaño de $M$.
 
@@ -369,8 +372,18 @@ Las pruebas estadísticas no demuestran que una secuencia sea aleatoria; solo in
 \bibliography{referencias}
 
 \clearpage
-\section*{Anexo. Lógica del programa}
-\addcontentsline{toc}{section}{Anexo. Lógica del programa}
-El código completo, incluida la interfaz, se entrega en la carpeta \texttt{generador-bbs}, junto con las pruebas que reproducen los ejemplos de clase.
+\section*{Anexos}
+\addcontentsline{toc}{section}{Anexos}
+\subsection*{Anexo A. Diapositivas de la exposición}
+Las diapositivas se elaboraron en Canva y pueden consultarse en este enlace:
+\begin{center}
+{\hypersetup{urlcolor=azulmedio}\url{https://canva.link/7po235sgab6orss}}
+\end{center}
+
+\subsection*{Anexo B. Lógica del programa}
+El código completo, incluidas la interfaz y las pruebas que reproducen los ejemplos de clase, está en la carpeta \texttt{generador-bbs} del repositorio:
+\begin{center}
+{\hypersetup{urlcolor=azulmedio}\url{https://github.com/MiloSaurio4kHD/ExposicionModelosMatematicosFGMMN}}
+\end{center}
 \lstinputlisting[language=Python,firstline=33,lastline=178]{bbs_app.py}
 \end{document}

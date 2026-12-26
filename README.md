@@ -30,7 +30,7 @@ Con una distribución de LaTeX instalada, ejecute dentro de `Exposicion_BBS`:
 latexmk -pdf informe_bbs.tex
 ```
 
-El anexo del informe imprime la copia de `bbs_app.py` que está en esa carpeta. Si cambia la aplicación, actualice también esa copia.
+El Anexo B del informe imprime la copia de `bbs_app.py` que está en esa carpeta. Si cambia la aplicación, actualice también esa copia.
 
 ## Integrantes
 
