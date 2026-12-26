@@ -1,0 +1,376 @@
+% !TeX program = pdflatex
+% Informe — UTEQ | Modelos Matemáticos y Simulación
+% Compatible con Overleaf usando pdfLaTeX (compilador predeterminado).
+\documentclass[12pt,a4paper,oneside]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\IfFileExists{newtxtext.sty}{\usepackage{newtxtext,newtxmath}}{\usepackage{mathptmx}}
+% NewTX es una fuente tipo Times compatible con pdfLaTeX y Overleaf.
+% Para la fuente exacta Times New Roman sería necesario usar XeLaTeX.
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[a4paper,top=2.25cm,bottom=2.2cm,left=2.4cm,right=2.2cm,headheight=28pt]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,babel}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{setspace}
+\setstretch{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\definecolor{azul}{HTML}{122A46}
+\definecolor{azulmedio}{HTML}{254B71}
+\definecolor{turquesa}{HTML}{008D95}
+\definecolor{dorado}{HTML}{E2B45E}
+\definecolor{tint}{HTML}{F3F7FA}
+\definecolor{gris}{HTML}{566579}
+\definecolor{borde}{HTML}{D8E2EB}
+\definecolor{codigo}{HTML}{F7F9FC}
+% =================== DATOS EDITABLES ===================
+\newcommand{\universidad}{UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}
+\newcommand{\facultad}{FACULTAD DE CIENCIAS DE LA COMPUTACIÓN}
+\newcommand{\carrera}{CARRERA DE INGENIERÍA DE SOFTWARE}
+\newcommand{\materia}{Modelos Matemáticos y Simulación}
+\newcommand{\tema}{Generador Blum Blum Shub con pruebas de Kolmogorov-Smirnov y de corridas arriba y abajo}
+\newcommand{\estudiante}{Fuertes Arraes Edson Daniel}
+\newcommand{\docente}{Ing. Moreira Zamora Luis Enrique, MSc.}
+\newcommand{\curso}{Quinto semestre — Paralelo B}
+\newcommand{\fechaentrega}{27 de diciembre de 2026}
+\newcommand{\lugar}{Quevedo -- Ecuador}
+\newcommand{\anio}{2026}
+% Colocar el escudo en logos/logo-uteq.png (carpeta logos junto al .tex).
+% Si no existe, se muestra un monograma decorativo.
+\newcommand{\logoinstitucional}{%
+  \IfFileExists{logos/logo-uteq.png}{\includegraphics[height=3.1cm,keepaspectratio]{logos/logo-uteq.png}}{%
+    \begin{tikzpicture}\draw[turquesa,line width=1.5pt] (0,0) circle (1.12);
+    \node[font=\bfseries\Large,text=azul] at (0,0) {UTEQ};\end{tikzpicture}}}
+% Numeraciones con punto final: 1. Introducción / 2.1. Objetivo general
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}.}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black,pdftitle={\tema},pdfauthor={\estudiante}}
+\addto\captionsspanish{\renewcommand{\contentsname}{Contenido}\renewcommand{\listfigurename}{Índice de figuras}\renewcommand{\listtablename}{Índice de tablas}}
+\titleformat{\section}{\Large\bfseries\color{black}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{black}}{\thesubsection}{0.75em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{black}}{\thesubsubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{19pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{5pt}
+\titlecontents{section}[0em]{\vspace{4pt}\bfseries\color{black}}{\contentslabel{2.2em}}{}{\titlerule*[0.6pc]{.}\contentspage}
+\captionsetup{font=small,labelfont={bf,color=black},labelsep=period}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textbf{UTEQ}\enspace|\enspace Ingeniería de Software}
+\fancyhead[R]{\small Informe técnico}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{borde}\leaders\hrule height \headrulewidth\hfill}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\footrulewidth}{0pt}
+\newtcolorbox{destacado}[1][]{enhanced,breakable,colback=tint,colframe=borde,boxrule=.6pt,arc=2mm,
+  borderline west={3pt}{0pt}{turquesa},left=13pt,right=11pt,top=9pt,bottom=9pt,#1}
+\newtcolorbox{resultado}[1][]{enhanced,breakable,colback=white,colframe=turquesa!55,boxrule=.75pt,arc=2mm,
+ title={\bfseries Resultado o hallazgo},coltitle=black,colbacktitle=tint,#1}
+\lstdefinestyle{estiloUTEQ}{backgroundcolor=\color{codigo},basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{black}\bfseries,commentstyle=\color{black}\itshape,
+  stringstyle=\color{black},numbers=left,numberstyle=\tiny\color{black},
+  numbersep=10pt,stepnumber=1,frame=single,rulecolor=\color{borde},framesep=8pt,
+  breaklines=true,breakatwhitespace=false,showstringspaces=false,tabsize=2,
+  keepspaces=true,columns=fullflexible,captionpos=b,xleftmargin=7pt,xrightmargin=3pt}
+\lstset{style=estiloUTEQ}
+\renewcommand{\lstlistingname}{Código}
+\renewcommand{\lstlistlistingname}{Índice de códigos}
+% Recuadro para una fotografía aún no disponible. Sustituir por \includegraphics.
+\newcommand{\imagenplaceholder}[1]{\begin{tikzpicture}
+ \node[draw=borde,fill=tint,rounded corners=3pt,minimum width=.89\linewidth,
+ minimum height=5.4cm,align=center,text=black,font=] {\Large\bfseries Evidencia fotográfica\\[6pt]\normalsize #1\\[7pt]\small Reemplazar con \texttt{\textbackslash includegraphics}};
+ \end{tikzpicture}}
+\lstset{literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {²}{{$^2$}}1 {≡}{{$\equiv$}}1 {·}{{$\cdot$}}1 {≤}{{$\leq$}}1 {→}{{$\to$}}1}
+\begin{document}
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[azul] (current page.north west) rectangle ([yshift=-1.05cm]current page.north east);
+  \fill[turquesa] ([yshift=-1.05cm]current page.north west) rectangle ([yshift=-1.12cm]current page.north east);
+  \fill[azul] ([yshift=1.05cm]current page.south west) rectangle (current page.south east);
+  \fill[dorado] ([xshift=1.8cm,yshift=1.05cm]current page.south west) rectangle ([xshift=5.7cm,yshift=1.12cm]current page.south west);
+\end{tikzpicture}
+\vspace*{0.35cm}
+\begin{center}
+\logoinstitucional\\[0.5cm]
+{\normalsize\bfseries\universidad}\\[0.16cm]
+{\small\facultad}\\[0.12cm]
+{\small\bfseries\carrera}
+\end{center}
+\vspace{0.8cm}
+\begin{center}
+{\small\bfseries INFORME TÉCNICO}\\[0.45cm]
+{\fontsize{20}{26}\selectfont\bfseries\tema\par}\vspace{0.45cm}
+{\color{dorado}\rule{3.7cm}{2pt}}\\[0.35cm]
+{\large\materia}
+\end{center}
+\vfill
+\begin{tcolorbox}[colback=tint,colframe=borde,arc=2mm,boxrule=.7pt,left=15pt,right=15pt,top=9pt,bottom=9pt]
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\bfseries}p{3.1cm}p{10.7cm}@{}}
+Integrantes: & Fuertes Arraes Edson Daniel\newline Gutiérrez Ortega Génesis Adriana\newline Mendoza Párraga Andy Jhoel\newline Morales Sánchez Gary Alejandro\newline Nieves Sánchez Jimmy Samuel\\
+Docente: & \docente\\
+Curso: & \curso\\
+Entrega: & \fechaentrega
+\end{tabular}
+\end{tcolorbox}
+\vspace{0.4cm}
+\begin{center}{\bfseries\lugar\quad |\quad\anio}\end{center}
+\end{titlepage}
+\pagenumbering{roman}\setcounter{page}{1}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{Introducción}
+La simulación de sistemas depende de números que se comporten como si fueran aleatorios: cada llegada a una cola o cada falla de una máquina parte de un valor uniforme en $(0,1)$. Como un computador ejecuta instrucciones deterministas, esos valores se obtienen con algoritmos y por eso se llaman pseudoaleatorios. Antes de usarlos conviene comprobar que se repartan de forma uniforme y que no dependan unos de otros~\cite{lecuyer2007,clase}.
+
+Este informe documenta una aplicación de escritorio en Python que genera números con el algoritmo Blum Blum Shub (BBS), publicado en 1986~\cite{blum1986}, y los valida con las pruebas de medias, varianza, Kolmogorov-Smirnov y corridas arriba y abajo.
+
+\section{Objetivos}
+\subsection{Objetivo general}
+Desarrollar y verificar una aplicación que genere números pseudoaleatorios con Blum Blum Shub y decida, con un 95\,\% de confianza, si superan las pruebas de validación.
+\subsection{Objetivos específicos}
+\begin{enumerate}
+\item Implementar el generador BBS con validación de sus parámetros.
+\item Aplicar las pruebas de medias, varianza, Kolmogorov-Smirnov y corridas arriba y abajo.
+\item Contrastar los resultados de la aplicación con los ejemplos resueltos en clase.
+\end{enumerate}
+
+\section{Fundamento teórico}
+\subsection{Algoritmo Blum Blum Shub}
+El generador parte de dos primos distintos $p$ y $q$, ambos congruentes con 3 módulo 4, y de una semilla $s$ coprima con $M=pq$~\cite{blum1986}:
+\begin{equation}
+M = p\,q,\qquad x_0 = s^2 \bmod M,\qquad x_{i} = x_{i-1}^2 \bmod M .\label{eq:bbs}
+\end{equation}
+La versión original entrega un bit por iteración, la paridad de $x_i$~\cite{blum1986}; después se demostró que pueden extraerse varios de los bits menos significativos sin perder la seguridad~\cite{vazirani1985}. En simulación se necesitan valores en $(0,1)$, así que la aplicación usa
+\begin{equation}
+r_i = \frac{x_i}{M},\label{eq:r}
+\end{equation}
+con la misma convención que el generador congruencial visto en clase~\cite{clase}. Esta adaptación expone el estado completo, por lo que no debe emplearse con fines criptográficos.
+
+\begin{table}[H]\centering
+\caption{Ventajas y desventajas de BBS}\small
+\begin{tabularx}{\linewidth}{@{}XX@{}}
+\toprule Ventajas & Desventajas\\ \midrule
+Recurrencia simple: un cuadrado y un módulo & Más lento que un congruencial lineal\\
+En la versión de bits, predecirlo es tan difícil como factorizar $M$~\cite{vazirani1985} & Exige primos grandes para ser seguro\\
+Con $p$ y $q$ se puede saltar a cualquier término~\cite{blum1986} & Con primos pequeños el periodo es muy corto\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Pruebas de validación}
+En todas las pruebas se plantea una hipótesis nula $H_0$ y se trabaja con $\alpha = 0.05$. Si el estadístico cae dentro de los límites, no se rechaza $H_0$; en caso contrario, se rechaza. No se dice que $H_0$ se acepta, porque la falta de evidencia en contra no demuestra que sea cierta~\cite{clase}.
+
+\subsubsection{Medias y varianza}
+La hipótesis nula sostiene que la media es $0.5$ en la primera prueba y que la varianza es $1/12$ en la segunda~\cite{clase}:
+\begin{align}
+LI_{\bar r},\;LS_{\bar r} &= 0.5 \mp 1.96\,\frac{1}{\sqrt{12n}},\\
+LI_{V} &= \frac{\chi^2_{0.025;\,n-1}}{12(n-1)},\qquad LS_{V}=\frac{\chi^2_{0.975;\,n-1}}{12(n-1)},\qquad V(r)=\frac{\sum (r_i-\bar r)^2}{n-1},
+\end{align}
+donde $\chi^2_{\beta;\,n-1}$ es el valor que deja un área $\beta$ a su izquierda (función \texttt{INV.CHICUAD} de Excel).
+
+\subsubsection{Uniformidad: Kolmogorov-Smirnov}
+$H_0$: $r_i \sim U(0,1)$. Se ordenan los números y se mide la mayor distancia entre su distribución empírica y la uniforme~\cite{massey1951}:
+\begin{equation}
+D^{+}=\max_i\Bigl(\frac{i}{n}-r_{(i)}\Bigr),\quad D^{-}=\max_i\Bigl(r_{(i)}-\frac{i-1}{n}\Bigr),\quad D=\max(D^{+},D^{-}).
+\end{equation}
+Se rechaza $H_0$ si $D > D_c$. Para $n>35$, $D_c = 1.36/\sqrt{n}$~\cite{clase}; con menos datos se usan los valores críticos tabulados~\cite{massey1951}, completados con la distribución exacta de $D$.
+
+\subsubsection{Independencia: corridas arriba y abajo}
+$H_0$: los números son independientes. Se anota $+$ si el número siguiente es mayor y $-$ si no lo es; cada bloque de signos iguales es una corrida. Si $C_0$ es el total de corridas~\cite{levene1944,clase}:
+\begin{equation}
+\mu = \frac{2n-1}{3},\qquad \sigma^2=\frac{16n-29}{90},\qquad Z_0=\frac{C_0-\mu}{\sigma}.
+\end{equation}
+Se rechaza $H_0$ si $|Z_0|>1.96$. La aplicación advierte cuando $n<20$, porque la aproximación normal deja de ser confiable.
+
+\section{Desarrollo de la aplicación}
+\subsection{Requisitos}
+\begin{table}[H]\centering\caption{Requisitos de la actividad y su solución}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule Requisito~\cite{clase} & Solución en la aplicación\\ \midrule
+Pedir parámetros y $n$ & Campos $p$, $q$, semilla $s$ y $n$\\
+Generar con el método del tema & Ecuaciones~\eqref{eq:bbs} y~\eqref{eq:r}\\
+Mostrar la tabla de $X$ y $r$ & Pestaña 1, con la operación y el bit de paridad\\
+Medias y varianza & Pestaña 2, con fórmulas y límites\\
+Prueba de uniformidad & Pestaña 3, K-S con tabla y gráfico\\
+Prueba de independencia & Pestaña 4, corridas con gráfico\\
+Indicar si se rechaza o no & Cuatro indicadores siempre visibles\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Diseño}
+La lógica matemática está en funciones separadas de la interfaz, de modo que puede probarse sin abrir ventanas. El programa usa solo la biblioteca estándar de Python, Tkinter incluido, por lo que no requiere instalar paquetes.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=stealth,n/.style={draw=azulmedio,fill=tint,rounded corners=2pt,minimum height=.95cm,minimum width=2.6cm,align=center,font=\small}]
+\node[n] (e) at (0,0) {Entrada\\$p,q,s,n$};
+\node[n] (v) at (3.5,0) {Validación};
+\node[n] (g) at (7,0) {Generación\\BBS};
+\node[n] (t) at (10.5,0) {Cuatro\\pruebas};
+\node[n] (r) at (10.5,-1.7) {Veredicto,\\tablas y gráficos};
+\foreach \a/\b in {e/v,v/g,g/t,t/r} \draw[->,thick,azulmedio] (\a) -- (\b);
+\end{tikzpicture}
+\caption{Flujo de la aplicación. Elaboración propia.}
+\end{figure}
+
+\subsection{Validación de entradas}
+Antes de generar, el programa comprueba que:
+\begin{itemize}[nosep]
+\item $p$ y $q$ sean primos distintos y congruentes con 3 módulo 4;
+\item $\gcd(s,M)=1$ y $x_0\neq 1$, para que la secuencia no quede fija;
+\item $n$ esté entre 2 y 10\,000.
+\end{itemize}
+Si un dato no es válido, el mensaje explica el motivo y sugiere los primos válidos más cercanos. Además, si la secuencia se repite dentro de los $n$ valores, se advierte el periodo detectado.
+
+\subsection{Ejecución}
+La aplicación requiere Python 3.8 o superior. En Windows se abre con doble clic en \texttt{Abrir\_BBS.bat}; en otros sistemas, con \texttt{python3 bbs\_app.py}. El botón \emph{Ejemplo: no se rechaza} carga $p=1019$, $q=2039$, $s=13$ y $n=100$; el botón \emph{Ejemplo: se rechaza}, $p=11$, $q=23$, $s=3$ y $n=50$.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{imagenes/tabla.png}
+\caption{Tabla de $x_i$ y $r_i$ generada por la aplicación.}
+\end{figure}
+
+\section{Resultados}
+\subsection{Ejemplo paso a paso}
+Con $p=11$, $q=23$ y $s=3$ se obtiene $M=253$ y $x_0 = 9$.
+\begin{table}[H]\centering\caption{Primeras cinco iteraciones}\small
+\begin{tabular}{@{}cccc@{}}\toprule $i$ & Operación & $x_i$ & $r_i=x_i/M$\\ \midrule
+1 & $9^2 \bmod 253$ & 81 & 0,3202\\
+2 & $81^2 \bmod 253$ & 236 & 0,9328\\
+3 & $236^2 \bmod 253$ & 36 & 0,1423\\
+4 & $36^2 \bmod 253$ & 31 & 0,1225\\
+5 & $31^2 \bmod 253$ & 202 & 0,7984\\
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Caso de estudio con 20 números}
+Con $p=1019$, $q=2039$ y $s=13$ resultan $M=2\,077\,741$ y $x_0=169$.
+\begin{table}[H]\centering\caption{Números generados}\small
+\begin{tabular}{@{}rrr@{\qquad}rrr@{}}\toprule $i$ & $x_i$ & $r_i$ & $i$ & $x_i$ & $r_i$\\ \midrule
+1 & 28561 & 0,0137 & 11 & 1152902 & 0,5549\\
+2 & 1256249 & 0,6046 & 12 & 160379 & 0,0772\\
+3 & 907005 & 0,4365 & 13 & 1067802 & 0,5139\\
+4 & 1453967 & 0,6998 & 14 & 1260375 & 0,6066\\
+5 & 1679229 & 0,8082 & 15 & 2025852 & 0,9750\\
+6 & 1758550 & 0,8464 & 16 & 1793726 & 0,8633\\
+7 & 864546 & 0,4161 & 17 & 381382 & 0,1836\\
+8 & 1549740 & 0,7459 & 18 & 2048960 & 0,9861\\
+9 & 1844 & 0,0009 & 19 & 1405043 & 0,6762\\
+10 & 1322595 & 0,6366 & 20 & 998109 & 0,4804\\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[H]\centering\caption{Cálculo de Kolmogorov-Smirnov}\small
+\begin{tabular}{@{}rrrr@{\qquad}rrrr@{}}\toprule $i$ & $r_{(i)}$ & $D^+_i$ & $D^-_i$ & $i$ & $r_{(i)}$ & $D^+_i$ & $D^-_i$\\ \midrule
+1 & 0,0009 & 0,0491 & 0,0009 & 11 & 0,6066 & $-$0,0566 & 0,1066\\
+2 & 0,0137 & 0,0863 & $-$0,0363 & 12 & 0,6366 & $-$0,0366 & 0,0866\\
+3 & 0,0772 & 0,0728 & $-$0,0228 & 13 & 0,6762 & $-$0,0262 & 0,0762\\
+4 & 0,1836 & 0,0164 & 0,0336 & 14 & 0,6998 & 0,0002 & 0,0498\\
+5 & 0,4161 & $-$0,1661 & 0,2161 & 15 & 0,7459 & 0,0041 & 0,0459\\
+6 & 0,4365 & $-$0,1365 & 0,1865 & 16 & 0,8082 & $-$0,0082 & 0,0582\\
+7 & 0,4804 & $-$0,1304 & 0,1804 & 17 & 0,8464 & 0,0036 & 0,0464\\
+8 & 0,5139 & $-$0,1139 & 0,1639 & 18 & 0,8633 & 0,0367 & 0,0133\\
+9 & 0,5549 & $-$0,1049 & 0,1549 & 19 & 0,9750 & $-$0,0250 & 0,0750\\
+10 & 0,6046 & $-$0,1046 & 0,1546 & 20 & 0,9861 & 0,0139 & 0,0361\\
+\bottomrule\end{tabular}\end{table}
+Los máximos son $D^+=$ 0,0863 y $D^-=$ 0,2161; por tanto, $D=$ 0,2161, menor que el valor crítico de 0,294.
+
+Para la independencia, los 19 signos son $+$$-$$+$$+$$+$$-$$+$$-$$+$$-$$-$$+$$+$$+$$-$$-$$+$$-$$-$. Agrupados quedan $+$ $\mid$ $-$ $\mid$ $+$$+$$+$ $\mid$ $-$ $\mid$ $+$ $\mid$ $-$ $\mid$ $+$ $\mid$ $-$$-$ $\mid$ $+$$+$$+$ $\mid$ $-$$-$ $\mid$ $+$ $\mid$ $-$$-$, es decir, $C_0=12$ corridas.
+
+\begin{table}[H]\centering\caption{Decisiones con $n=20$}\small
+\begin{tabular}{@{}llll@{}}\toprule Prueba & Estadístico & Límites o crítico & Decisión\\ \midrule
+Medias & $\bar r$ = 0,5563 & [0,3735; 0,6265] & No se rechaza\\
+Varianza & $V(r)$ = 0,0893 & [0,0391; 0,1441] & No se rechaza\\
+K-S & $D$ = 0,2161 & $D_c$ = 0,2940 & No se rechaza\\
+Corridas & $Z_0$ = $-$0,56 ($C_0=12$) & $\pm$1,96 & No se rechaza\\
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Caso con 100 números}
+\begin{table}[H]\centering\caption{Decisiones con $n=100$}\small
+\begin{tabular}{@{}llll@{}}\toprule Prueba & Estadístico & Límites o crítico & Decisión\\ \midrule
+Medias & $\bar r$ = 0,5124 & [0,4434; 0,5566] & No se rechaza\\
+Varianza & $V(r)$ = 0,0746 & [0,0618; 0,1081] & No se rechaza\\
+K-S & $D$ = 0,1031 & $D_c$ = 0,1360 & No se rechaza\\
+Corridas & $Z_0$ = $-$1,04 ($C_0=62$) & $\pm$1,96 & No se rechaza\\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth]{imagenes/ks.png}
+\caption{Prueba de Kolmogorov-Smirnov con $n=100$.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth]{imagenes/corridas.png}
+\caption{Corridas arriba y abajo con $n=100$.}
+\end{figure}
+
+\subsection{Caso en que se rechaza}
+Con $p=11$, $q=23$, $s=3$ y $n=50$ la secuencia se repite cada 20 valores. Las pruebas de medias y de Kolmogorov-Smirnov detectan el problema, pero las de varianza y corridas no; por eso conviene aplicar varias.
+\begin{table}[H]\centering\caption{Decisiones con un periodo corto}\small
+\begin{tabular}{@{}llll@{}}\toprule Prueba & Estadístico & Límites o crítico & Decisión\\ \midrule
+Medias & $\bar r$ = 0,4032 & [0,4200; 0,5800] & Se rechaza\\
+Varianza & $V(r)$ = 0,1005 & [0,0537; 0,1194] & No se rechaza\\
+K-S & $D$ = 0,2598 & $D_c$ = 0,1923 & Se rechaza\\
+Corridas & $Z_0$ = 0,68 ($C_0=35$) & $\pm$1,96 & No se rechaza\\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth]{imagenes/rechaza_ks.png}
+\caption{Distribución empírica alejada de la uniforme.}
+\end{figure}
+
+\section{Verificación}
+\subsection{Contraste con los ejemplos de clase}
+Las funciones se aplicaron al generador congruencial usado en clase ($a=21$, $c=7$, $m=100$, $X_0=13$)~\cite{clase}.
+\begin{table}[H]\centering\caption{Resultados de clase y de la aplicación}\small
+\begin{tabular}{@{}lll@{}}\toprule Cantidad & Clase & Aplicación\\ \midrule
+Media de 20 números & 0,515 & 0,515\\
+Límites de la media & 0,3735 y 0,6265 & 0,3735 y 0,6265\\
+Varianza & 0,0810 & 0,0810\\
+Límites de la varianza & 0,0391 y 0,1441 & 0,0391 y 0,1441\\
+Corridas $C_0$ & 15 & 15\\
+Estadístico $Z_0$ & 1,11 & 1,11\\
+K-S con 100 números, $D$ & 0,01 & 0,0100\\
+Valor crítico de K-S & 0,136 & 0,136\\
+\bottomrule\end{tabular}\end{table}
+Además, los cuantiles $\chi^2$, el estadístico $D$ y la tabla crítica de K-S para $n\le 35$ coinciden con los de la biblioteca SciPy.
+
+\subsection{Comportamiento con distintas semillas}
+Una sola muestra puede fallar por azar: con $\alpha = 0.05$ se espera rechazar cerca del 5\,\% de las secuencias buenas. Para comprobarlo, se repitieron las pruebas con 1000 semillas ($p=1019$, $q=2039$, $n=100$).
+\begin{table}[H]\centering\caption{Porcentaje de secuencias rechazadas}\small
+\begin{tabular}{@{}lllll@{}}\toprule Medias & Varianza & K-S & Corridas & Al menos una\\ \midrule
+4,7\,\% & 0,0\,\% & 5,0\,\% & 5,5\,\% & 11,5\,\%\\
+\bottomrule\end{tabular}\end{table}
+Las pruebas de medias, K-S y corridas rechazan cerca del 5\,\%, como corresponde. La de varianza casi nunca rechaza porque su intervalo $\chi^2$ se deduce para datos normales; los números uniformes tienen menor curtosis, su varianza muestral fluctúa menos y la prueba resulta conservadora.
+
+Por tanto, que una semilla concreta sea rechazada (por ejemplo, $s=2026$ con $n=100$) no invalida al generador: un pequeño porcentaje de rechazos es lo esperado.
+
+\section{Conclusiones}
+La aplicación cumple los siete requisitos de la actividad y reproduce los resultados de los ejemplos de clase, lo que respalda la exactitud de los cálculos.
+
+Con primos de cuatro cifras, las secuencias de BBS se rechazan en proporciones cercanas a las esperadas por azar. En cambio, con $p=11$ y $q=23$ el periodo de 20 valores provoca el rechazo, de modo que la elección de los parámetros es determinante.
+
+Las pruebas estadísticas no demuestran que una secuencia sea aleatoria; solo indican que no hay evidencia suficiente para descartarlo. Tampoco miden la seguridad criptográfica, que en BBS depende de la salida por bits y del tamaño de $M$.
+
+\bibliographystyle{IEEEtran-es}
+\bibliography{referencias}
+
+\clearpage
+\section*{Anexo. Lógica del programa}
+\addcontentsline{toc}{section}{Anexo. Lógica del programa}
+El código completo, incluida la interfaz, se entrega en la carpeta \texttt{generador-bbs}, junto con las pruebas que reproducen los ejemplos de clase.
+\lstinputlisting[language=Python,firstline=33,lastline=178]{bbs_app.py}
+\end{document}
