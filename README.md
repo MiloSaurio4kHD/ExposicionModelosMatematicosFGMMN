@@ -13,6 +13,7 @@ Genera números pseudoaleatorios con el algoritmo Blum Blum Shub y los valida co
 | [Aplicación](generador-bbs) | Programa en Python con Tkinter, instrucciones de uso y pruebas |
 | [Informe técnico](Exposicion_BBS/informe_bbs.pdf) | PDF; el código LaTeX está en [Exposicion_BBS](Exposicion_BBS) |
 | [Diapositivas](https://canva.link/7po235sgab6orss) | Presentación en Canva |
+| [Guion](Exposicion_BBS/guion_bbs.pdf) | Texto de cada integrante y pasos de la demostración |
 
 ## Abrir la aplicación
 
